@@ -1,13 +1,26 @@
-"""Entry for make.fun: JSON Cleanup Sprint."""
+"""JSON cleanup entry: writes a Node 22 program, under 1000 characters."""
 import os
 from pathlib import Path
 
-LINE = "const chunks = [];\nprocess.stdin.on('data', (chunk) => chunks.push(chunk));\nprocess.stdin.on('end', () => {\n  const records = JSON.parse(Buffer.concat(chunks).toString('utf8') .trim() || '[]');\n  const firstById = new Map();\n  for (const record of records) {\n    if (!firstById.has(record.id)) firstById.set(record.id, record);\n  }\n  const cleaned = [...firstById.values()].sort((a, b) => a.id - b.id);\n  process.stdout.write(JSON.stringify(cleaned));\n});"
+ENTRY = """const chunks = [];
+process.stdin.on('data', (chunk) => chunks.push(chunk));
+process.stdin.on('end', () => {
+  const input = Buffer.concat(chunks).toString('utf8').trim();
+  const records = JSON.parse(input || '[]');
+  const firstById = new Map();
+  for (const record of records) {
+    if (!firstById.has(record.id)) firstById.set(record.id, record);
+  }
+  const cleaned = [...firstById.values()].sort((a, b) => a.id - b.id);
+  process.stdout.write(JSON.stringify(cleaned));
+});"""
 
-def write_entry():
-    folder = Path(os.getenv("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+
+def main() -> None:
+    out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+
 
 if __name__ == "__main__":
-    write_entry()
+    main()
